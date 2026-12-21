@@ -12,15 +12,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Counted with git, because hashFiles() fails on symlinks to Mac-only files.
+      - name: Find files
+        id: find
+        run: |
+          echo "php=$(git ls-files '*.php' | wc -l)" >> "$GITHUB_OUTPUT"
+          echo "py=$(git ls-files '*.py' | wc -l)" >> "$GITHUB_OUTPUT"
+          echo "sh=$(git ls-files '*.sh' | wc -l)" >> "$GITHUB_OUTPUT"
+
       - uses: shivammathur/setup-php@v2
-        if: hashFiles('**/*.php') != ''
+        if: steps.find.outputs.php != '0'
         with:
           php-version: "8.4"
           tools: none
           coverage: none
 
       - name: PHP files parse
-        if: hashFiles('**/*.php') != ''
+        if: steps.find.outputs.php != '0'
         run: |
           status=0
           count=0
@@ -33,7 +41,7 @@ jobs:
           exit $status
 
       - name: Python files parse
-        if: hashFiles('**/*.py') != ''
+        if: steps.find.outputs.py != '0'
         shell: python
         run: |
           import ast, os, subprocess, sys
@@ -50,7 +58,7 @@ jobs:
           sys.exit(bad)
 
       - name: Shell scripts parse
-        if: hashFiles('**/*.sh') != ''
+        if: steps.find.outputs.sh != '0'
         run: |
           status=0
           count=0
