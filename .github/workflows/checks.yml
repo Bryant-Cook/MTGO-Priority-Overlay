@@ -1,0 +1,63 @@
+# Checks that every PHP, Python, and shell file parses, on every push.
+# Symlinks are skipped: they point to files that exist only on the Mac.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        if: hashFiles('**/*.php') != ''
+        with:
+          php-version: "8.4"
+          tools: none
+          coverage: none
+
+      - name: PHP files parse
+        if: hashFiles('**/*.php') != ''
+        run: |
+          status=0
+          count=0
+          while IFS= read -r -d '' f; do
+            [ -L "$f" ] && continue
+            count=$((count + 1))
+            php -l "$f" > /dev/null || status=1
+          done < <(git ls-files -z '*.php')
+          echo "$count PHP files checked"
+          exit $status
+
+      - name: Python files parse
+        if: hashFiles('**/*.py') != ''
+        shell: python
+        run: |
+          import ast, os, subprocess, sys
+          files = [f for f in subprocess.run(["git", "ls-files", "*.py"], capture_output=True, text=True).stdout.splitlines()
+                   if not os.path.islink(f) and not f.endswith("-old.py")]
+          bad = 0
+          for f in files:
+              try:
+                  ast.parse(open(f, encoding="utf-8").read(), f)
+              except SyntaxError as error:
+                  print(f"{f}: {error}")
+                  bad = 1
+          print(f"{len(files)} Python files checked")
+          sys.exit(bad)
+
+      - name: Shell scripts parse
+        if: hashFiles('**/*.sh') != ''
+        run: |
+          status=0
+          count=0
+          while IFS= read -r -d '' f; do
+            [ -L "$f" ] && continue
+            count=$((count + 1))
+            bash -n "$f" || status=1
+          done < <(git ls-files -z '*.sh')
+          echo "$count shell scripts checked"
+          exit $status
