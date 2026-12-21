@@ -1,5 +1,7 @@
 # MTGO Priority Overlay
 
+[![Checks](https://github.com/Bryant-Cook/MTGO-Priority-Overlay/actions/workflows/checks.yml/badge.svg)](https://github.com/Bryant-Cook/MTGO-Priority-Overlay/actions/workflows/checks.yml)
+
 Displays a "HOLDING PRIORITY" indicator on your screen while you hold priority in Magic Online. When you hold Ctrl and click to cast a spell or activate an ability during an active match, the overlay appears. When you release Ctrl, it disappears.
 
 No calibration. No configuration. Install once and it runs automatically.
